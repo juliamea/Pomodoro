@@ -2,18 +2,15 @@ from tkinter import *
 import os
 import platform
 
-# --- КОНСТАНТЫ ---
 WORK_MIN = 25
 BREAK_MIN = 5
 LONG_BREAK_MIN = 15
 
-# --- ПЕРЕМЕННЫЕ ---
 current_time = WORK_MIN * 60
 timer_id = None
 work_sessions_completed = 0
 current_session_type = "work"
 
-# ФУНКЦИЯ ВОСПРОИЗВЕДЕНИЯ ЗВУКА
 def play_sound():
     try:
         if platform.system() == "Windows":
@@ -32,17 +29,14 @@ def format_time(seconds):
     return f"{minutes:02d}:{secs:02d}"
 
 def update_timer():
-    #Обновляет таймер каждую секунду
     global current_time, is_running, timer_id
     if is_running and current_time > 0:
         current_time -= 1
         time_label.config(text=format_time(current_time))
-        # Запланировать следующий вызов ТОЛЬКО если таймер всё ещё работает
         if is_running:
             timer_id = root.after(1000, update_timer)
 
     elif current_time == 0 and is_running:
-        # Время вышло — завершаем сессию
         finish_current_session()
 
 def finish_current_session():
@@ -56,13 +50,11 @@ def finish_current_session():
 
     play_sound()
 
-    # Увеличиваем счётчик ТОЛЬКО для рабочих сессий
     if current_session_type == "work":
         work_sessions_completed += 1
         status_label.config(text="Работа завершена! Отдыхаем...")
         title_label.config(text="Отдых")
 
-        # Определяем, какой перерыв нужен
         if work_sessions_completed % 4 == 0:
             current_time = LONG_BREAK_MIN * 60
             current_session_type = "long_break"
@@ -76,11 +68,10 @@ def finish_current_session():
             status_label.config(text="Перерыв 5 минут")
             title_label.config(text="Короткий перерыв")
 
-        # Автоматически запускаем перерыв
         is_running = True
         timer_id = root.after(1000, update_timer)
 
-    else:  # закончился перерыв
+    else: 
         status_label.config(text="Перерыв закончен! Начинаем работу!")
         current_time = WORK_MIN * 60
         current_session_type = "work"
@@ -94,7 +85,6 @@ def finish_current_session():
 def start_work():
     global current_time, is_running, current_session_type, timer_id
 
-    # Полная остановка текущего таймера
     stop_timer()
 
     current_session_type = "work"
@@ -135,13 +125,11 @@ def start_long_break():
     update_timer()
 
 def pause_timer():
-    """Пауза"""
     global is_running
     is_running = False
     status_label.config(text="На паузе")
 
 def resume_timer():
-    """Продолжить таймер"""
     global is_running
     if not is_running and current_time > 0:
         is_running = True
@@ -155,7 +143,6 @@ def stop_timer():
     global is_running, timer_id
     is_running = False
 
-    # ОТМЕНЯЕМ все запланированные вызовы
     if timer_id:
         root.after_cancel(timer_id)
         timer_id = None
@@ -172,14 +159,12 @@ def reset_timer():
     status_label.config(text="Готов к работе!")
     title_label.config(text="Помидорка #1")
 
-# --- СОЗДАНИЕ ИНТЕРФЕЙСА ---
 root = Tk()
 root.title("🍅 Pomodoro Timer")
 root.geometry("550x450")
 root.configure(bg="#f29191")
 root.resizable(False, False)
 
-# Заголовок
 title_label = Label(
     root,
     text="Помидорка #1",
@@ -189,7 +174,6 @@ title_label = Label(
 )
 title_label.pack(pady=(10, 20), padx=10, fill="x", anchor="center")
 
-# Таймер
 time_label = Label(
     root,
     text=format_time(WORK_MIN * 60),
@@ -199,7 +183,6 @@ time_label = Label(
 )
 time_label.pack()
 
-# Статус
 status_label = Label(
     root,
     text="Жми НАЧАТЬ РАБОТУ",
@@ -209,7 +192,6 @@ status_label = Label(
 )
 status_label.pack(pady=20, anchor="center")
 
-# Первый ряд кнопок
 button_frame = Frame(root, bg="#f29191")
 button_frame.pack(pady=20)
 
@@ -252,7 +234,6 @@ long_break_btn = Button(
 )
 long_break_btn.grid(row=0, column=2, padx=5)
 
-# Второй ряд кнопок
 control_frame = Frame(root, bg="#f29191")
 control_frame.pack(pady=(5, 20))
 
@@ -295,7 +276,6 @@ reset_btn = Button(
 )
 reset_btn.grid(row=0, column=2, padx=5)
 
-# Информационная панель
 info_frame = Frame(root, bg="#ee8686", bd=0)
 info_frame.pack(pady=(10, 10), padx=10)
 
@@ -314,5 +294,4 @@ info_label = Label(
 )
 info_label.pack()
 
-# --- ЗАПУСК ---
 root.mainloop()
